@@ -58,11 +58,34 @@ def convert_source(source: dict[str, Any], out_dir: Path, allow_fixtures: bool =
 
     for raw_path_str in source.get("raw_paths", []):
         raw_path = Path(raw_path_str)
-        assert_real_path(raw_path, allow_fixtures=allow_fixtures)
-        records = read_json_records(raw_path)
+        try:
+            assert_real_path(raw_path, allow_fixtures=allow_fixtures)
+            records = read_json_records(raw_path)
+        except Exception as exc:  # noqa: BLE001 - real source folders may contain mixed metadata files.
+            raw_reports.append(
+                {
+                    "raw_path": str(raw_path),
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "input_records": 0,
+                    "converted_action_examples": 0,
+                }
+            )
+            continue
         converted = []
         for record in records:
-            for example in normalize_record(record, source_format=source_format):
+            try:
+                normalized = normalize_record(record, source_format=source_format)
+            except Exception as exc:  # noqa: BLE001 - skip malformed records and continue collecting.
+                raw_reports.append(
+                    {
+                        "raw_path": str(raw_path),
+                        "record_error": f"{type(exc).__name__}: {exc}",
+                        "input_records": 1,
+                        "converted_action_examples": 0,
+                    }
+                )
+                continue
+            for example in normalized:
                 example["source_id"] = source_id
                 example["source_kind"] = source.get("kind", "unknown")
                 converted.append(example)
@@ -217,4 +240,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
