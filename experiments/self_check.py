@@ -17,7 +17,6 @@ def main() -> None:
         "policies/browser_agent_policy.yaml",
         "policies/email_agent_policy.yaml",
         "policies/database_agent_policy.yaml",
-        "schemas",
         "data/REAL_EXPERIMENT_DATA_REQUIREMENTS.md",
         "data/public_benchmark_manifest.template.json",
     ]
