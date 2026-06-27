@@ -119,13 +119,19 @@ Download an external artifact when you have an official URL:
 uv run python -m experiments.download_external --url "https://example.org/dataset.jsonl" --out data/raw_external/dataset.jsonl --source-id open_swe_traces
 ```
 
-Build the real experiment bundle after raw real datasets are local:
+Run the real external data pipeline after raw real datasets are local and listed in `data/real_sources_manifest.json`:
 
 ```bash
-cp data/real_sources_manifest.template.json data/real_sources_manifest.json
-# Edit data/real_sources_manifest.json so raw_paths point to real downloaded/generated traces.
-uv run darc-collect-real-data --manifest data/real_sources_manifest.json --out-dir data/real_experiment_bundle --min-examples 5000 --min-sources 2
+uv run darc-real-data-pipeline
 ```
+
+Or:
+
+```bash
+bash scripts/run_real_data_pipeline.sh
+```
+
+That command collects real traces, builds train/dev/test splits, evaluates the converted bundle, and exports a human-review CSV.
 
 Export generated action-level examples:
 

@@ -28,7 +28,7 @@ data/real_experiment_bundle_fixture_test/
 data/public_benchmark_manifest*.json
 !data/public_benchmark_manifest.template.json
 data/public_benchmark_bundle/
-data/public_benchmark_bundle_fixture_test/
+data/public_benchmark_bundle_fixture_test*/
 
 # Generated local toy repositories.
 envs/toy_repos/

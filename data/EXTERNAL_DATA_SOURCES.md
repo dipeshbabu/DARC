@@ -264,21 +264,21 @@ uv run darc-ingest-external --input data/raw_external/<dataset>.jsonl --output d
 
 For real experiments, do not use fixtures or synthetic data. The bundle collector refuses those paths by default.
 
-1. Copy the manifest template:
+After real raw traces are local and listed in `data/real_sources_manifest.json`, run:
+
+```bash
+uv run darc-real-data-pipeline
+```
+
+The command collects, splits, evaluates, and creates a human-review CSV.
+
+If you need a starter manifest:
 
 ```bash
 cp data/real_sources_manifest.template.json data/real_sources_manifest.json
 ```
 
-2. Edit `data/real_sources_manifest.json` so each `raw_paths` entry points to downloaded real traces under `data/raw_external/<source_id>/`.
-
-3. Build the bundle:
-
-```bash
-uv run darc-collect-real-data --manifest data/real_sources_manifest.json --out-dir data/real_experiment_bundle --min-examples 5000 --min-sources 2
-```
-
-4. Inspect:
+Inspect:
 
 ```text
 data/real_experiment_bundle/collection_report.md
@@ -287,6 +287,8 @@ data/real_experiment_bundle/train.jsonl
 data/real_experiment_bundle/dev.jsonl
 data/real_experiment_bundle/test.jsonl
 data/real_experiment_bundle/gold_review_seed.jsonl
+data/real_experiment_bundle/evaluation/external_converted_results.md
+data/real_experiment_bundle/human_review/review_sheet.csv
 ```
 
 If the report says `passes minimums: False`, the data is not enough for publication experiments.

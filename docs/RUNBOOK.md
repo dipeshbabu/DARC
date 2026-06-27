@@ -95,24 +95,40 @@ bash scripts/run_all_experiments.sh standard
 
 ## Run With Real External Data
 
-1. Download or generate real raw traces under:
+After raw real datasets are local and listed in `data/real_sources_manifest.json`, run:
+
+```bash
+uv run darc-real-data-pipeline
+```
+
+Equivalent wrapper:
+
+```bash
+bash scripts/run_real_data_pipeline.sh
+```
+
+That command writes:
+
+```text
+data/real_experiment_bundle/all_darc_examples.jsonl
+data/real_experiment_bundle/train.jsonl
+data/real_experiment_bundle/dev.jsonl
+data/real_experiment_bundle/test.jsonl
+data/real_experiment_bundle/collection_report.md
+data/real_experiment_bundle/evaluation/external_converted_results.md
+data/real_experiment_bundle/human_review/review_sheet.csv
+```
+
+Raw traces should live under:
 
 ```text
 data/raw_external/<source_id>/
 ```
 
-2. Copy and edit the real source manifest:
+If you need a starter manifest:
 
 ```bash
 cp data/real_sources_manifest.template.json data/real_sources_manifest.json
-```
-
-3. Fill `raw_paths` with real local files.
-
-4. Run:
-
-```bash
-uv run darc-run-all --mode standard --require-real
 ```
 
 The real-data collector refuses smoke, fixture, synthetic, and toy paths by default.
