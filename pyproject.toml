@@ -22,6 +22,7 @@ darc-review-gold = "experiments.review_workflow:main"
 darc-download-public-benchmarks = "experiments.download_public_benchmarks:main"
 darc-public-pipeline = "experiments.public_pipeline:main"
 darc-real-data-pipeline = "experiments.real_data_pipeline:main"
+darc-analyze-results = "experiments.analyze_results:main"
 
 [build-system]
 requires = ["hatchling>=1.25"]

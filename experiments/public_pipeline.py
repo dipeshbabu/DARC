@@ -81,9 +81,21 @@ def main() -> None:
         prepare_command.extend(["--sample-per-source", str(args.sample_per_source)])
     run(prepare_command, dry_run=args.dry_run)
 
+    run(
+        [
+            sys.executable,
+            "-m",
+            "experiments.analyze_results",
+            "--bundle-dir",
+            args.bundle_dir,
+        ],
+        dry_run=args.dry_run,
+    )
+
     print("")
     print("Public benchmark pipeline complete.")
     print(f"Bundle report: {Path(args.bundle_dir) / 'collection_report.md'}")
+    print(f"Analysis report: {Path(args.bundle_dir) / 'analysis' / 'analysis_report.md'}")
     print(f"Review sheet: {Path(args.bundle_dir) / 'human_review' / 'review_sheet.csv'}")
 
 

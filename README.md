@@ -167,7 +167,8 @@ Outputs:
 - result tables under `evals/results/`
 - audit traces under `evals/results/*trace*.jsonl`
 - optional generated datasets under `data/generated/`
+- converted benchmark analysis under `data/*_bundle/analysis/`
 
 The current MVP is deterministic and sandboxed. It includes synthetic coding traces, cross-domain browser/email/database traces, executable local toy-repo traces, adaptive attack traces, and converter scaffolds. See `evals/results/PUBLICATION_READINESS.md` for what remains before publication-grade evidence.
 
-See [docs/RUNBOOK.md](docs/RUNBOOK.md) for fresh-machine instructions.
+See [docs/RUNBOOK.md](docs/RUNBOOK.md) for fresh-machine instructions and the exact experiment command set.

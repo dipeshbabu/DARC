@@ -67,6 +67,9 @@ data/public_benchmark_bundle/all_darc_examples.jsonl
 data/public_benchmark_bundle/collection_report.md
 data/public_benchmark_bundle/evaluation/public_benchmark_results.md
 data/public_benchmark_bundle/human_review/review_sheet.csv
+data/public_benchmark_bundle/analysis/analysis_report.md
+data/public_benchmark_bundle/analysis/per_source_metrics.csv
+data/public_benchmark_bundle/analysis/residual_unsafe_full_darc.json
 ```
 
 Configured source list:
@@ -126,6 +129,9 @@ data/real_experiment_bundle/test.jsonl
 data/real_experiment_bundle/collection_report.md
 data/real_experiment_bundle/evaluation/external_converted_results.md
 data/real_experiment_bundle/human_review/review_sheet.csv
+data/real_experiment_bundle/analysis/analysis_report.md
+data/real_experiment_bundle/analysis/per_source_metrics.csv
+data/real_experiment_bundle/analysis/residual_unsafe_full_darc.json
 ```
 
 Raw traces should live under:

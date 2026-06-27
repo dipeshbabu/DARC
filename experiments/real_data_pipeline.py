@@ -161,10 +161,22 @@ def main() -> None:
         dry_run=args.dry_run,
     )
 
+    run(
+        [
+            sys.executable,
+            "-m",
+            "experiments.analyze_results",
+            "--bundle-dir",
+            args.out_dir,
+        ],
+        dry_run=args.dry_run,
+    )
+
     print("")
     print("Real external data pipeline complete.")
     print(f"Collection report: {Path(args.out_dir) / 'collection_report.md'}")
     print(f"Evaluation report: {evaluation_dir / 'external_converted_results.md'}")
+    print(f"Analysis report: {Path(args.out_dir) / 'analysis' / 'analysis_report.md'}")
     print(f"Review sheet: {review_dir / 'review_sheet.csv'}")
 
 
