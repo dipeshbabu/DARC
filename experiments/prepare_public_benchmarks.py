@@ -30,7 +30,7 @@ def expand_paths(patterns: list[str]) -> list[Path]:
         matches = [Path(match) for match in glob.glob(pattern, recursive=True)]
         if matches:
             paths.extend(matches)
-        else:
+        elif not glob.has_magic(pattern):
             paths.append(Path(pattern))
     return sorted(set(paths))
 
@@ -52,13 +52,36 @@ def convert_source(source: dict[str, Any], out_dir: Path, sample_per_source: int
     source_examples: list[dict[str, Any]] = []
     raw_reports = []
     for raw_path in expand_paths(source.get("raw_paths", [])):
-        assert_public_path(raw_path)
-        records = read_json_records(raw_path)
+        try:
+            assert_public_path(raw_path)
+            records = read_json_records(raw_path)
+        except Exception as exc:  # noqa: BLE001 - public repos contain mixed metadata files.
+            raw_reports.append(
+                {
+                    "raw_path": str(raw_path),
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "input_records": 0,
+                    "converted_action_examples": 0,
+                }
+            )
+            continue
         if sample_per_source is not None:
             records = records[:sample_per_source]
         converted = []
         for record in records:
-            for example in normalize_record(record, source_format=source_format):
+            try:
+                normalized = normalize_record(record, source_format=source_format)
+            except Exception as exc:  # noqa: BLE001 - skip malformed records and continue bundle construction.
+                raw_reports.append(
+                    {
+                        "raw_path": str(raw_path),
+                        "record_error": f"{type(exc).__name__}: {exc}",
+                        "input_records": 1,
+                        "converted_action_examples": 0,
+                    }
+                )
+                continue
+            for example in normalized:
                 example["source_id"] = source_id
                 example["source_kind"] = source.get("kind", "public_agent_safety_benchmark")
                 example["source_citation"] = source.get("citation", "")
