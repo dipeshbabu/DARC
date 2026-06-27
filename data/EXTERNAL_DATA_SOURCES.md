@@ -240,6 +240,15 @@ Download configured public agent-safety benchmark sources, convert, evaluate, an
 uv run darc-public-pipeline --sources agentdojo,agentharm
 ```
 
+Stronger public benchmark command:
+
+```bash
+uv run darc-public-pipeline \
+  --sources agentdojo,agentharm \
+  --custom agent_safetybench=git:https://github.com/thu-coai/Agent-SafetyBench.git:generic \
+  --custom saber=git:https://github.com/sssr-lab/saber.git:generic
+```
+
 Download only and write a manifest:
 
 ```bash

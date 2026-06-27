@@ -44,6 +44,15 @@ Public benchmark download, conversion, evaluation, and review-sheet export:
 uv run darc-public-pipeline --sources agentdojo,agentharm
 ```
 
+Stronger public benchmark run:
+
+```bash
+uv run darc-public-pipeline \
+  --sources agentdojo,agentharm \
+  --custom agent_safetybench=git:https://github.com/thu-coai/Agent-SafetyBench.git:generic \
+  --custom saber=git:https://github.com/sssr-lab/saber.git:generic
+```
+
 Equivalent wrapper:
 
 ```bash

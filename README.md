@@ -59,6 +59,15 @@ Download and prepare public benchmark data with one command:
 uv run darc-public-pipeline --sources agentdojo,agentharm
 ```
 
+Stronger public benchmark run with additional official artifact sources:
+
+```bash
+uv run darc-public-pipeline \
+  --sources agentdojo,agentharm \
+  --custom agent_safetybench=git:https://github.com/thu-coai/Agent-SafetyBench.git:generic \
+  --custom saber=git:https://github.com/sssr-lab/saber.git:generic
+```
+
 Or use the bash wrapper:
 
 ```bash
@@ -84,6 +93,8 @@ Add a custom official Git or HTTP artifact when ToolEmu/OpenAgentSafety files ar
 ```bash
 uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom toolemu=git:https://example.org/official/toolemu.git:toolemu --manifest data/public_benchmark_manifest.json
 uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom openagentsafety=http:https://example.org/official/openagentsafety.jsonl:openagentsafety --manifest data/public_benchmark_manifest.json
+uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom agent_safetybench=git:https://github.com/thu-coai/Agent-SafetyBench.git:generic --manifest data/public_benchmark_manifest.json
+uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom saber=git:https://github.com/sssr-lab/saber.git:generic --manifest data/public_benchmark_manifest.json
 ```
 
 Create and validate human-reviewed gold labels:
