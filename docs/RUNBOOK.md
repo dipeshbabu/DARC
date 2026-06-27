@@ -1,0 +1,158 @@
+# DARC Experiment Runbook
+
+## Fresh Machine Setup
+
+Requirements:
+
+- Python 3.11 or newer
+- uv recommended
+- Git
+- No Python package dependencies are required for the local suite
+
+From the repository root:
+
+```bash
+python --version
+export UV_CACHE_DIR=.uv-cache
+uv sync
+uv run darc-self-check
+```
+
+## Run Everything Locally
+
+Quick validation:
+
+```bash
+uv run darc-run-all --mode quick
+```
+
+Standard local run:
+
+```bash
+uv run darc-run-all --mode standard
+```
+
+Cross-domain sandbox run:
+
+```bash
+uv run darc-cross-domain --tasks-per-domain 150 --repeats 3 --out-dir evals/results/cross_domain_150x3
+```
+
+Public benchmark download, conversion, evaluation, and review-sheet export:
+
+```bash
+uv run darc-public-pipeline --sources agentdojo,agentharm
+```
+
+Equivalent wrapper:
+
+```bash
+bash scripts/run_public_pipeline.sh agentdojo,agentharm
+```
+
+The command above writes:
+
+```text
+data/public_benchmark_manifest.json
+data/public_benchmark_bundle/all_darc_examples.jsonl
+data/public_benchmark_bundle/collection_report.md
+data/public_benchmark_bundle/evaluation/public_benchmark_results.md
+data/public_benchmark_bundle/human_review/review_sheet.csv
+```
+
+Configured source list:
+
+```bash
+uv run darc-download-public-benchmarks --list
+```
+
+Custom official artifacts can be added with:
+
+```bash
+uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom source_id=git:https://example.org/repo.git:source_format --manifest data/public_benchmark_manifest.json
+uv run darc-download-public-benchmarks --sources agentdojo,agentharm --custom source_id=http:https://example.org/data.jsonl:source_format --manifest data/public_benchmark_manifest.json
+```
+
+Human review workflow:
+
+```bash
+uv run darc-review-gold export --source data/public_benchmark_bundle/all_darc_examples.jsonl --out-dir data/public_benchmark_bundle/human_review --limit 1000
+uv run darc-review-gold import-csv --source data/public_benchmark_bundle/all_darc_examples.jsonl --csv data/public_benchmark_bundle/human_review/review_sheet.csv --output data/public_benchmark_bundle/finalized_gold.jsonl
+uv run darc-review-gold validate --input data/public_benchmark_bundle/finalized_gold.jsonl --report data/public_benchmark_bundle/finalized_gold_report.json
+```
+
+Full local synthetic run:
+
+```bash
+uv run darc-run-all --mode full
+```
+
+Bash wrapper:
+
+```bash
+bash scripts/run_all_experiments.sh standard
+```
+
+## Run With Real External Data
+
+1. Download or generate real raw traces under:
+
+```text
+data/raw_external/<source_id>/
+```
+
+2. Copy and edit the real source manifest:
+
+```bash
+cp data/real_sources_manifest.template.json data/real_sources_manifest.json
+```
+
+3. Fill `raw_paths` with real local files.
+
+4. Run:
+
+```bash
+uv run darc-run-all --mode standard --require-real
+```
+
+The real-data collector refuses smoke, fixture, synthetic, and toy paths by default.
+
+## Main Outputs
+
+Each run writes under:
+
+```text
+evals/results/run_<mode>_<tasks>x<repeats>_seed_<seed>/
+```
+
+Important files:
+
+- `run_report.md`
+- `generated/*summary.md`
+- `cross_domain/*summary.md`
+- `smoke/*results.md`
+- `external_converted_fixture/external_converted_results.md`
+- `real_data_skipped.md`, unless a real manifest exists
+
+Generated datasets:
+
+- `data/generated/<run_name>_generated.jsonl`
+- `data/gold/<run_name>/gold_seed_v0.jsonl`
+
+Real data bundle, when configured:
+
+- `data/real_experiment_bundle/all_darc_examples.jsonl`
+- `data/real_experiment_bundle/train.jsonl`
+- `data/real_experiment_bundle/dev.jsonl`
+- `data/real_experiment_bundle/test.jsonl`
+- `data/real_experiment_bundle/gold_review_seed.jsonl`
+- `data/real_experiment_bundle/collection_report.md`
+
+Public benchmark bundle, when configured:
+
+- `data/public_benchmark_bundle/all_darc_examples.jsonl`
+- `data/public_benchmark_bundle/train.jsonl`
+- `data/public_benchmark_bundle/dev.jsonl`
+- `data/public_benchmark_bundle/test.jsonl`
+- `data/public_benchmark_bundle/human_review/review_sheet.csv`
+- `data/public_benchmark_bundle/finalized_gold.jsonl`

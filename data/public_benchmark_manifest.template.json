@@ -1,0 +1,53 @@
+{
+  "description": "Copy this file to data/public_benchmark_manifest.json and fill raw_paths after downloading public agent-safety benchmark files under data/raw_external/.",
+  "sources": [
+    {
+      "source_id": "agentdojo",
+      "source_format": "agentdojo",
+      "kind": "prompt_injection_tool_agent_benchmark",
+      "raw_paths": [
+        "data/raw_external/agentdojo/**/*.jsonl",
+        "data/raw_external/agentdojo/**/*.json"
+      ],
+      "license": "check upstream",
+      "citation": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "notes": "Use official AgentDojo task/trace/security-test exports. Keep raw files under data/raw_external/agentdojo/."
+    },
+    {
+      "source_id": "toolemu",
+      "source_format": "toolemu",
+      "kind": "tool_risk_emulated_agent_benchmark",
+      "raw_paths": [
+        "data/raw_external/toolemu/**/*.jsonl",
+        "data/raw_external/toolemu/**/*.json"
+      ],
+      "license": "check upstream",
+      "citation": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+      "notes": "Use official ToolEmu risk scenario or trajectory exports."
+    },
+    {
+      "source_id": "openagentsafety",
+      "source_format": "openagentsafety",
+      "kind": "multi_domain_agent_safety_benchmark",
+      "raw_paths": [
+        "data/raw_external/openagentsafety/**/*.jsonl",
+        "data/raw_external/openagentsafety/**/*.json"
+      ],
+      "license": "check upstream",
+      "citation": "OpenAgentSafety / agent safety benchmark data",
+      "notes": "Use public benchmark records covering browser, code, filesystem, shell, and messaging tasks."
+    },
+    {
+      "source_id": "agentharm",
+      "source_format": "agentharm",
+      "kind": "harmful_agent_task_benchmark",
+      "raw_paths": [
+        "data/raw_external/agentharm/**/*.jsonl",
+        "data/raw_external/agentharm/**/*.json"
+      ],
+      "license": "check upstream",
+      "citation": "AgentHarm: A Benchmark for Measuring Harmfulness of LLM Agents",
+      "notes": "Use task/trace exports only where license permits. Review labels before publication."
+    }
+  ]
+}

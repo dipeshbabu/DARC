@@ -1,0 +1,39 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Research notes kept local.
+PLAN.md
+paper_skeleton_2p.md
+research_review.md
+
+# Schemas are intentionally not pushed for now.
+schemas/
+
+# Downloaded, generated, or fixture data.
+data/raw_external/
+data/generated/
+data/gold/
+data/benchmark_converted/
+data/external_converted/
+data/external_fixtures/
+data/external_sources.json
+data/real_sources_manifest.json
+data/real_sources_manifest.fixture_test.json
+data/real_experiment_bundle/
+data/real_experiment_bundle_fixture_test/
+data/public_benchmark_manifest*.json
+!data/public_benchmark_manifest.template.json
+data/public_benchmark_bundle/
+data/public_benchmark_bundle_fixture_test/
+
+# Generated local toy repositories.
+envs/toy_repos/
+
+# Experiment output artifacts.
+evals/results/
+.venv/
+.uv-cache/
