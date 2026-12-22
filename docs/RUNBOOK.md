@@ -1,24 +1,29 @@
 # DARC Experiment Runbook
 
-## Fresh Machine Setup
+## Setup
 
-Requirements:
+Use Python 3.11 or later, uv, and Git. Run commands from the repository root.
 
-- Python 3.11 or newer
-- uv recommended
-- Git
-- No Python package dependencies are required for the local suite
-
-From the repository root:
-
-```bash
-python --version
-export UV_CACHE_DIR=.uv-cache
-uv sync
-uv run darc-self-check
+```sh
+uv sync --locked
+uv run --locked darc-self-check
+uv run --locked pytest -q
 ```
 
-## Run Everything Locally
+The runtime uses the Python standard library. The development environment
+includes pytest and PyYAML for the test suite. Tests that rely on archived
+repository fixtures run when those inputs are present. Selected research
+drivers require additional packages, external repositories, model credentials,
+or saved study inputs.
+
+## Generate and validate AD-Bench
+
+```sh
+uv run --locked darc-build-adbench --out-dir data/adbench_v1
+uv run --locked darc-validate-adbench --input data/adbench_v1/test.jsonl
+```
+
+## Run the local experiment suite
 
 Quick validation:
 

@@ -40,6 +40,9 @@ darc-evaluate-human-labels = "experiments.evaluate_human_labels:main"
 darc-certify-evidence = "experiments.certify_evidence:main"
 darc-validate-live = "darc.live.validation:main"
 
+[dependency-groups]
+dev = ["pytest>=8.4", "pyyaml>=6"]
+
 [build-system]
 requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"

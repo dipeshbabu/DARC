@@ -4,44 +4,36 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+/build/
+/dist/
 
 # Research notes kept local.
 PLAN.md
 paper_skeleton_2p.md
 research_review.md
+/release_checklist.md
+/docs/release_draft/
 
 # Downloaded, generated, or fixture data.
-data/raw_external/
-data/generated/
-data/gold/
-data/benchmark_converted/
-data/external_converted/
-data/external_fixtures/
-data/external_sources.json
-data/real_sources_manifest.json
-data/real_sources_manifest.fixture_test.json
-data/real_experiment_bundle/
-data/real_experiment_bundle_fixture_test/
-data/public_benchmark_manifest*.json
-!data/public_benchmark_manifest.template.json
-data/public_benchmark_bundle/
-data/public_benchmark_bundle_fixture_test*/
-data/darc_live/public_trajectory_candidates.jsonl
-data/darc_live/annotation_packets/
-data/real_experiment_bundle_auto_test/
+/data/*
+!/data/EXTERNAL_DATA_SOURCES.md
+!/data/REAL_EXPERIMENT_DATA_REQUIREMENTS.md
+!/data/public_benchmark_manifest.template.json
+!/data/real_sources_manifest.template.json
 
 # Generated local toy repositories.
-envs/toy_repos/
+/envs/toy_repos/
 
 # Experiment output artifacts.
-evals/results/
-evals/main_track/
+/evals/results/
+/evals/main_track/
 .venv/
 .uv-cache/
 .env
+.env.*
+!.env.example
 
-# Local manuscript and research outputs
+# Local manuscript and research outputs.
 /paper/
 /paper.zip
 /research_assets/
-/data/adbench_v1/

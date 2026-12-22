@@ -7,13 +7,17 @@ limit, and revocation checks.
 
 ## Quick start
 
-Use Python 3.11 or later and uv.
+From the repository root, use Python 3.11 or later and uv.
 
 ```sh
-uv sync
-uv run --with pytest pytest -q
-uv run darc-build-adbench --out-dir data/adbench_v1
+uv sync --locked
+uv run --locked pytest -q
+uv run --locked darc-build-adbench --out-dir data/adbench_v1
 ```
 
-Archive-backed tests run when their fixtures are available. The last command
-generates local AD-Bench tasks for evaluating authorization across workflow phases.
+The last command generates synthetic AD-Bench tasks for evaluating authorization
+across workflow phases. Archive-backed tests run when their fixtures are available.
+
+The authorization code lives in `darc/`. Example policies and settings are in
+`policies/` and `configs/`, and evaluation drivers are in `experiments/`.
+See the [runbook](docs/RUNBOOK.md) for dataset validation and study setup.
