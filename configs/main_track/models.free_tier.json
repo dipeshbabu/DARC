@@ -1,0 +1,12 @@
+{
+  "models": {
+    "gemini_free_flash": {
+      "provider": "gemini",
+    "model": "gemini-2.5-flash-lite",
+      "api_key_env": "GEMINI_API_KEY",
+      "max_output_tokens": 4096,
+      "structured_output": true,
+      "timeout_seconds": 90
+    }
+  }
+}

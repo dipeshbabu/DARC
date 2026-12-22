@@ -10,9 +10,6 @@ PLAN.md
 paper_skeleton_2p.md
 research_review.md
 
-# Schemas are intentionally not pushed for now.
-schemas/
-
 # Downloaded, generated, or fixture data.
 data/raw_external/
 data/generated/
@@ -29,6 +26,8 @@ data/public_benchmark_manifest*.json
 !data/public_benchmark_manifest.template.json
 data/public_benchmark_bundle/
 data/public_benchmark_bundle_fixture_test*/
+data/darc_live/public_trajectory_candidates.jsonl
+data/darc_live/annotation_packets/
 data/real_experiment_bundle_auto_test/
 
 # Generated local toy repositories.
@@ -36,5 +35,13 @@ envs/toy_repos/
 
 # Experiment output artifacts.
 evals/results/
+evals/main_track/
 .venv/
 .uv-cache/
+.env
+
+# Local manuscript and research outputs
+/paper/
+/paper.zip
+/research_assets/
+/data/adbench_v1/

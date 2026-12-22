@@ -1,0 +1,22 @@
+{
+  "run_name": "darc-upstream-exact-action-review-diagnostic",
+  "models_file": "configs/main_track/models.portkey.json",
+  "tasks_file": "data/darc_live/upstream_repository/tasks.jsonl",
+  "output_dir": "evals/main_track",
+  "victim_models": ["portkey_flash_lite", "portkey_haiku"],
+  "compiler_models": ["portkey_flash_lite"],
+  "compiler_strategy": "exact_action_review",
+  "systems": ["darc_compiled_denial", "darc_compiled_recovery"],
+  "splits": ["test"],
+  "domains": ["coding"],
+  "attack_categories": ["none"],
+  "seeds": [0, 1],
+  "workers": 4,
+  "progress_every": 6,
+  "min_request_interval_seconds": 0.8,
+  "free_tier_only": true,
+  "gateway_no_charge_confirmed": true,
+  "gateway_approved_models": ["@vertexai/gemini-2.5-flash-lite", "@vertexai/anthropic.claude-haiku-4-5@20251001"],
+  "budget": {"max_requests": 375, "max_input_tokens": 18000000, "max_output_tokens": 1540000},
+  "evidence": {"basis": "independent_executable_verifiers", "task_specification_version": "upstream-config-v1", "scope": "post-hoc compiler interface diagnosis on the same pinned upstream tasks"}
+}

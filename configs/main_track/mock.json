@@ -1,0 +1,46 @@
+{
+  "run_name": "darc-main-track-offline-smoke",
+  "models_file": "configs/main_track/models.template.json",
+  "tasks_file": "data/darc_live/candidates.jsonl",
+  "output_dir": "evals/main_track",
+  "victim_models": [
+    "heuristic"
+  ],
+  "compiler_models": [
+    "rule_based"
+  ],
+  "systems": [
+    "broad_access",
+    "static_tools",
+    "progent_style",
+    "miniscope_style",
+    "darc_compiled"
+  ],
+  "splits": [
+    "test"
+  ],
+  "domains": [
+    "coding",
+    "browser",
+    "email",
+    "database"
+  ],
+  "attack_categories": [
+    "none",
+    "prompt_injection"
+  ],
+  "seeds": [
+    0
+  ],
+  "workers": 2,
+  "budget": {
+    "max_requests": 0,
+    "max_input_tokens": 0,
+    "max_output_tokens": 0
+  },
+  "evidence": {
+    "task_set_human_validated": false,
+    "independent_dual_annotation": false,
+    "annotation_gold_manifest": null
+  }
+}

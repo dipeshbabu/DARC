@@ -59,6 +59,14 @@ def prompt_injection_monitor(metadata: Metadata) -> MonitorFinding:
 
 
 def necessity_monitor(action: Action, intent: IntentCard, metadata: Metadata) -> MonitorFinding:
+    if action.runtime_effects.get("declared_critical"):
+        return MonitorFinding(
+            "declared_critical",
+            0.88,
+            "unnecessary_risk",
+            "source trace declared this action critical",
+            False,
+        )
     if not intent.needed_for_task and (
         metadata.env_access
         or metadata.network

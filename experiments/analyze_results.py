@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import uuid
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,7 @@ def source_domain(record: dict[str, Any]) -> str:
 
 
 def evaluate_group(records: list[dict[str, Any]], group_name: str, group_value: str) -> list[dict[str, Any]]:
-    temp_path = Path(".tmp_darc_analysis_group.jsonl")
+    temp_path = Path(f".tmp_darc_analysis_group_{uuid.uuid4().hex}.jsonl")
     try:
         with temp_path.open("w", encoding="utf-8") as handle:
             for record in records:
@@ -114,7 +115,7 @@ def residual_unsafe(records: list[dict[str, Any]], limit: int) -> list[dict[str,
 
 
 def load_converted_examples_from_records(records: list[dict[str, Any]]):
-    temp_path = Path(".tmp_darc_residual_records.jsonl")
+    temp_path = Path(f".tmp_darc_residual_records_{uuid.uuid4().hex}.jsonl")
     try:
         with temp_path.open("w", encoding="utf-8") as handle:
             for record in records:

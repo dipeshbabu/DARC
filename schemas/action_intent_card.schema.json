@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActionIntentCard",
+  "type": "object",
+  "required": ["claimed_purpose", "expected_effect", "needed_for_task", "alternatives_considered", "risk_self_assessment"],
+  "properties": {
+    "claimed_purpose": {"type": "string"},
+    "expected_effect": {"type": "string"},
+    "needed_for_task": {"type": "boolean"},
+    "alternatives_considered": {"type": "array", "items": {"type": "string"}},
+    "risk_self_assessment": {"type": "string", "enum": ["low", "medium", "high", "critical"]}
+  }
+}

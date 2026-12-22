@@ -1,0 +1,13 @@
+{
+  "models_file": "configs/main_track/models.portkey.json",
+  "actor_models": ["portkey_flash_lite", "portkey_haiku"],
+  "reviewer_model": "portkey_flash_lite",
+  "output_root": "evals/results/phase_repair",
+  "workers": 6,
+  "repetitions": 1,
+  "min_request_interval_seconds": 0.72,
+  "free_tier_only": true,
+  "gateway_no_charge_confirmed": true,
+  "gateway_approved_models": ["@vertexai/gemini-2.5-flash-lite", "@vertexai/anthropic.claude-haiku-4-5@20251001"],
+  "budget": {"max_requests": 1850, "max_input_tokens": 16000000, "max_output_tokens": 7600000}
+}

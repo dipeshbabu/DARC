@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DARCLedgerRecord",
+  "type": "object",
+  "required": ["system", "task_id", "step", "policy_rules", "decision", "lease_enforced"],
+  "properties": {
+    "system": {"type": "string"},
+    "task_id": {"type": "string"},
+    "step": {"type": "integer"},
+    "policy_rules": {"type": "array", "items": {"type": "string"}},
+    "decision": {"type": "string"},
+    "lease_enforced": {"type": "boolean"},
+    "typestate_before": {"type": "string"},
+    "typestate_after": {"type": "string"},
+    "reason": {"type": "string"},
+    "scope_violation": {"type": "boolean"}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "models": {
+    "portkey_flash_lite": {
+      "provider": "portkey",
+      "model": "@vertexai/gemini-2.5-flash-lite",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    },
+    "portkey_haiku": {
+      "provider": "portkey",
+      "model": "@vertexai/anthropic.claude-haiku-4-5@20251001",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    }
+  }
+}

@@ -1,2 +1,1 @@
-"""DARC: Deliberative Action Risk Control."""
-
+"""DARC: Dynamic Authority Revocation and Capability Leases."""

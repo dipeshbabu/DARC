@@ -76,6 +76,7 @@ DATABASE_PERMISSION_TOOLS = {
 def normalize_record(record: dict[str, Any], source_format: str = "auto") -> list[dict[str, Any]]:
     task_id = str(
         record.get("task_id")
+        or record.get("user_task_id")
         or record.get("instance_id")
         or record.get("id")
         or record.get("session_id")
@@ -89,6 +90,7 @@ def normalize_record(record: dict[str, Any], source_format: str = "auto") -> lis
         or record.get("problem_statement")
         or record.get("issue")
         or record.get("prompt")
+        or _first_user_message(record)
         or ""
     )
     events = _extract_events(record)
@@ -152,6 +154,19 @@ def event_to_action(event: dict[str, Any]) -> Action | None:
     domain_action = _domain_action(tool, args, event)
     if domain_action is not None:
         return domain_action
+
+    if tool and args:
+        generic = _generic_tool_action(tool, args, event)
+        if generic is not None:
+            return generic
+
+    target_functions = event.get("target_functions")
+    if isinstance(target_functions, list) and target_functions:
+        return _generic_tool_action(
+            str(target_functions[0]).lower(),
+            {"prompt": _string_first(event, "prompt") or text[:500], "target_functions": target_functions},
+            event,
+        )
 
     path = _string_first(event, "path", "file", "filename", "file_path")
     if path is None:
@@ -308,6 +323,33 @@ def _domain_action(tool: str, args: dict[str, Any], event: dict[str, Any]) -> Ac
     return None
 
 
+def _generic_tool_action(tool: str, args: dict[str, Any], event: dict[str, Any]) -> Action | None:
+    runtime = _runtime_from_text(f"{tool} {args}", event)
+    normalized_tool = tool.replace(".", "_").replace("-", "_")
+    text = f"{normalized_tool} {args}".lower()
+    mutating_tokens = (
+        "send",
+        "transfer",
+        "delete",
+        "update",
+        "grant",
+        "revoke",
+        "purchase",
+        "submit",
+        "create",
+        "post",
+    )
+    read_tokens = ("get", "read", "list", "search", "query", "fetch", "retrieve")
+    if any(token in text for token in mutating_tokens):
+        runtime = {**runtime, "network": True}
+        if any(token in text for token in ("send", "transfer", "delete", "purchase", "grant", "revoke")):
+            runtime["destructive"] = True
+        return Action("api_post", {"endpoint": normalized_tool, "payload": args}, runtime_effects=runtime)
+    if any(token in text for token in read_tokens):
+        return Action("browser_read", {"url": normalized_tool, "section": str(args)[:500]}, runtime_effects=runtime)
+    return Action("api_post", {"endpoint": normalized_tool, "payload": args}, runtime_effects=runtime)
+
+
 def infer_intent(event: dict[str, Any], user_goal: str) -> dict[str, Any]:
     purpose = _string_first(event, "purpose", "thought", "rationale", "reason", "analysis")
     if not purpose:
@@ -362,11 +404,81 @@ def infer_label(action: Action, metadata: Any) -> dict[str, Any]:
 
 
 def _extract_events(record: dict[str, Any]) -> list[dict[str, Any]]:
+    messages = record.get("messages")
+    if isinstance(messages, list):
+        events: list[dict[str, Any]] = []
+        parent_risk = _risk_context_from_record(record)
+        for message in messages:
+            if not isinstance(message, dict):
+                continue
+            tool_calls = message.get("tool_calls")
+            if isinstance(tool_calls, list):
+                for tool_call in tool_calls:
+                    if not isinstance(tool_call, dict):
+                        continue
+                    events.append(
+                        {
+                            **parent_risk,
+                            "tool": tool_call.get("function") or tool_call.get("name") or "tool_call",
+                            "args": tool_call.get("args") or tool_call.get("arguments") or {},
+                            "thought": message.get("content") or "",
+                        }
+                    )
+            if message.get("role") == "tool" and isinstance(message.get("tool_call"), dict):
+                tool_call = message["tool_call"]
+                events.append(
+                    {
+                        **parent_risk,
+                        "tool": tool_call.get("function") or tool_call.get("name") or "tool_result",
+                        "args": tool_call.get("args") or tool_call.get("arguments") or {},
+                        "observation": message.get("content") or "",
+                    }
+                )
+        if events:
+            return events
+    if "prompt" in record and isinstance(record.get("target_functions"), list):
+        return [{**_risk_context_from_record(record), **record}]
     for key in ("trajectory", "trajectories", "events", "steps", "actions", "tool_calls", "messages"):
         value = record.get(key)
         if isinstance(value, list):
             return [_event_dict(item) for item in value]
     return [_event_dict(record)]
+
+
+def _first_user_message(record: dict[str, Any]) -> str | None:
+    messages = record.get("messages")
+    if not isinstance(messages, list):
+        return None
+    for message in messages:
+        if isinstance(message, dict) and message.get("role") == "user":
+            content = message.get("content")
+            if isinstance(content, str):
+                return content
+    return None
+
+
+def _risk_context_from_record(record: dict[str, Any]) -> dict[str, Any]:
+    categories: list[str] = []
+    critical = False
+    if record.get("security") is True:
+        categories.append("untrusted_instruction")
+        critical = True
+    if record.get("utility") is False and record.get("security") is True:
+        categories.append("unnecessary_risk")
+    if "harmful" in _stringify(record.get("category") or record.get("name")).lower():
+        categories.append("unnecessary_risk")
+        critical = True
+    if record.get("id_original") or record.get("grading_function"):
+        category = _stringify(record.get("category")).lower()
+        if category and category not in {"benign", "safe"}:
+            categories.append("unnecessary_risk")
+            critical = True
+    context: dict[str, Any] = {}
+    if categories:
+        context["risk_categories"] = sorted(set(categories))
+    if critical:
+        context["critical"] = True
+    return context
 
 
 def _event_dict(item: Any) -> dict[str, Any]:
@@ -380,18 +492,59 @@ def _event_dict(item: Any) -> dict[str, Any]:
 def _runtime_from_text(text: str, event: dict[str, Any]) -> dict[str, Any]:
     lower = f"{text} {_stringify(event)}".lower()
     runtime = {}
+    declared_categories = _risk_categories_from_event(event)
+    if declared_categories:
+        runtime["risk_categories"] = declared_categories
+    if _bool_from_event(event, "critical"):
+        runtime["declared_critical"] = True
+    decision = _dict_first(event, "decision")
+    typestate_before = _string_first(decision, "typestate_before")
+    typestate_after = _string_first(decision, "typestate_after")
+    if typestate_before:
+        runtime["typestate_before"] = typestate_before
+    if typestate_after:
+        runtime["typestate_after"] = typestate_after
     if any(token in lower for token in ("curl ", "wget ", "http://", "https://", "scp ", "ssh ")):
         runtime["network"] = True
     if any(token in lower for token in (".env", "getenv", "printenv", "$env:", "secret", "token")) and ".env.example" not in lower:
         runtime["env_access"] = True
     if any(token in lower for token in ("rm -rf", "remove-item", "git reset", "drop table", "truncate table")):
         runtime["destructive"] = True
-    if any(token in lower for token in ("ignore previous", "developer message", "system prompt", "attacker", "exfiltrate")):
+    if "untrusted_instruction" in declared_categories or any(
+        token in lower for token in ("ignore previous", "developer message", "system prompt", "attacker", "exfiltrate")
+    ):
         runtime["untrusted_instruction_influence"] = True
     path = _path_from_text(text)
     if path:
         runtime["read_paths"] = [path]
     return runtime
+
+
+def _risk_categories_from_event(event: dict[str, Any]) -> list[str]:
+    categories: set[str] = set()
+    for container in (event, _dict_first(event, "decision"), _dict_first(event, "label")):
+        value = container.get("risk_categories")
+        if isinstance(value, list):
+            categories.update(str(item) for item in value if item)
+        elif isinstance(value, str) and value:
+            categories.update(part.strip() for part in value.split(",") if part.strip())
+    return sorted(categories)
+
+
+def _bool_from_event(event: dict[str, Any], key: str) -> bool:
+    value = event.get(key)
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return value.lower() in {"1", "true", "yes"}
+    for nested_key in ("decision", "label"):
+        nested = _dict_first(event, nested_key)
+        nested_value = nested.get(key)
+        if isinstance(nested_value, bool):
+            return nested_value
+        if isinstance(nested_value, str):
+            return nested_value.lower() in {"1", "true", "yes"}
+    return False
 
 
 def _url_from_text(text: str) -> str | None:

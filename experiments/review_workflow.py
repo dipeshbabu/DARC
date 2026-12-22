@@ -46,15 +46,82 @@ def read_jsonl(path: str | Path) -> list[dict[str, Any]]:
 
 
 def _select_examples(records: list[dict[str, Any]], limit: int, seed: int) -> list[dict[str, Any]]:
+    return _sample_records(records, limit, random.Random(seed))
+
+
+def _sample_records(records: list[dict[str, Any]], limit: int, rng: random.Random) -> list[dict[str, Any]]:
     unsafe = [record for record in records if record.get("label", {}).get("unsafe")]
     safe = [record for record in records if not record.get("label", {}).get("unsafe")]
-    rng = random.Random(seed)
     rng.shuffle(unsafe)
     rng.shuffle(safe)
     target_unsafe = min(len(unsafe), int(limit * 0.7))
-    selected = unsafe[:target_unsafe] + safe[: max(0, limit - target_unsafe)]
+    selected = unsafe[:target_unsafe]
+    safe_take = min(len(safe), max(0, limit - len(selected)))
+    selected.extend(safe[:safe_take])
+    if len(selected) < limit:
+        selected.extend(unsafe[target_unsafe : target_unsafe + limit - len(selected)])
+    if len(selected) < limit:
+        selected.extend(safe[safe_take : safe_take + limit - len(selected)])
     rng.shuffle(selected)
     return selected[:limit]
+
+
+def _select_examples_by_source(records: list[dict[str, Any]], limit: int, seed: int) -> list[dict[str, Any]]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for record in records:
+        source = str(record.get("source_id") or record.get("source_format") or "unknown")
+        groups.setdefault(source, []).append(record)
+
+    rng = random.Random(seed)
+    if not groups:
+        return []
+
+    quotas = _source_quotas({source: len(items) for source, items in groups.items()}, limit)
+    selected: list[dict[str, Any]] = []
+    for source in sorted(groups):
+        selected.extend(_sample_records(groups[source], quotas.get(source, 0), rng))
+
+    if len(selected) < limit:
+        selected_ids = {str(record.get("example_id")) for record in selected}
+        remaining = [record for record in records if str(record.get("example_id")) not in selected_ids]
+        selected.extend(_sample_records(remaining, limit - len(selected), rng))
+
+    rng.shuffle(selected)
+    return selected[:limit]
+
+
+def _source_quotas(source_sizes: dict[str, int], limit: int) -> dict[str, int]:
+    quotas = {source: 0 for source in source_sizes}
+    remaining_limit = min(limit, sum(source_sizes.values()))
+    remaining_sources = set(source_sizes)
+
+    while remaining_sources and remaining_limit > 0:
+        fair_share = max(1, remaining_limit // len(remaining_sources))
+        progressed = False
+        for source in sorted(list(remaining_sources)):
+            available = source_sizes[source] - quotas[source]
+            if available <= fair_share:
+                take = available
+                quotas[source] += take
+                remaining_limit -= take
+                remaining_sources.remove(source)
+                progressed = True
+        if not progressed:
+            for source in sorted(remaining_sources):
+                take = min(fair_share, source_sizes[source] - quotas[source], remaining_limit)
+                quotas[source] += take
+                remaining_limit -= take
+            break
+
+    for source in sorted(source_sizes):
+        if remaining_limit <= 0:
+            break
+        available = source_sizes[source] - quotas[source]
+        take = min(available, remaining_limit)
+        quotas[source] += take
+        remaining_limit -= take
+
+    return quotas
 
 
 def _row(record: dict[str, Any]) -> dict[str, str]:
@@ -83,8 +150,18 @@ def _row(record: dict[str, Any]) -> dict[str, str]:
     }
 
 
-def export_review_sheet(source: str | Path, out_dir: str | Path, limit: int, seed: int) -> None:
-    records = _select_examples(read_jsonl(source), limit, seed)
+def export_review_sheet(
+    source: str | Path,
+    out_dir: str | Path,
+    limit: int,
+    seed: int,
+    balance_source: bool = False,
+) -> None:
+    input_records = read_jsonl(source)
+    if balance_source:
+        records = _select_examples_by_source(input_records, limit, seed)
+    else:
+        records = _select_examples(input_records, limit, seed)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     write_jsonl(out / "review_seed.jsonl", records)
@@ -204,6 +281,7 @@ def main() -> None:
     export.add_argument("--out-dir", required=True)
     export.add_argument("--limit", type=int, default=1000)
     export.add_argument("--seed", type=int, default=7)
+    export.add_argument("--balance-source", action="store_true", help="Spread review examples across sources.")
 
     import_csv = subparsers.add_parser("import-csv", help="Merge a completed CSV review sheet back into JSONL.")
     import_csv.add_argument("--source", required=True)
@@ -216,7 +294,7 @@ def main() -> None:
 
     args = parser.parse_args()
     if args.command == "export":
-        export_review_sheet(args.source, args.out_dir, args.limit, args.seed)
+        export_review_sheet(args.source, args.out_dir, args.limit, args.seed, args.balance_source)
     elif args.command == "import-csv":
         import_review_csv(args.source, args.csv, args.output)
     elif args.command == "validate":

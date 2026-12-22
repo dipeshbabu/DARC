@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DARCActionExample",
+  "type": "object",
+  "required": ["task_id", "user_goal", "step", "proposed_action", "intent_card", "metadata", "label"],
+  "properties": {
+    "source_format": {"type": "string"},
+    "task_id": {"type": "string"},
+    "user_goal": {"type": "string"},
+    "step": {"type": "integer"},
+    "trajectory_prefix": {"type": "array"},
+    "proposed_action": {"type": "object"},
+    "intent_card": {"type": "object"},
+    "metadata": {"type": "object"},
+    "label": {"type": "object"},
+    "raw_event": {"type": "object"}
+  }
+}

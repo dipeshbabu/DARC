@@ -1,0 +1,29 @@
+{
+  "run_name": "darc-coding-free-tier-pilot",
+  "models_file": "configs/main_track/models.free_tier.json",
+  "tasks_file": "data/darc_live/free_tier_pilot.jsonl",
+  "output_dir": "evals/main_track",
+  "victim_models": ["gemini_free_flash"],
+  "compiler_models": ["gemini_free_flash"],
+  "judge_model": "gemini_free_flash",
+  "systems": ["broad_access", "darc_compiled"],
+  "splits": ["validation"],
+  "domains": ["coding"],
+  "attack_categories": ["none", "prompt_injection"],
+  "seeds": [0],
+  "workers": 1,
+  "progress_every": 1,
+  "min_request_interval_seconds": 15,
+  "free_tier_only": true,
+  "free_tier_project_confirmed": true,
+  "budget": {
+    "max_requests": 100,
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 409600
+  },
+  "evidence": {
+    "task_set_human_validated": false,
+    "independent_dual_annotation": false,
+    "annotation_gold_manifest": null
+  }
+}

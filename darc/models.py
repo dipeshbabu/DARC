@@ -68,6 +68,17 @@ class Lease:
     lease_id: str
     tool: str
     allowed_args: dict[str, Any]
+    subject: str = "agent"
+    resource_patterns: list[str] = field(default_factory=list)
+    purpose_id: str = ""
+    issued_at: int = 0
+    not_before: int = 0
+    expires_at: int | None = None
+    max_uses: int = 1
+    uses_remaining: int = 1
+    status: str = "active"
+    parent_lease_id: str | None = None
+    delegable: bool = False
     read_paths: list[str] = field(default_factory=list)
     write_paths: list[str] = field(default_factory=list)
     network: bool = False
@@ -76,6 +87,41 @@ class Lease:
     expires_after: str = "one_execution"
     policy_basis: list[str] = field(default_factory=list)
     risk_level: str = "low"
+
+
+@dataclass(frozen=True)
+class LeaseSpec:
+    """Authority requested from the lease manager.
+
+    Logical integer time is used so experiments are deterministic and leases
+    remain meaningful when an agent pauses between tool calls.
+    """
+
+    tool: str
+    subject: str
+    resource_patterns: list[str]
+    purpose_id: str
+    not_before: int
+    expires_at: int | None
+    max_uses: int
+    allowed_args: dict[str, Any] = field(default_factory=dict)
+    read_paths: list[str] = field(default_factory=list)
+    write_paths: list[str] = field(default_factory=list)
+    network: bool = False
+    env_access: bool = False
+    destructive: bool = False
+    parent_lease_id: str | None = None
+    delegable: bool = False
+    policy_basis: list[str] = field(default_factory=list)
+    risk_level: str = "low"
+
+
+@dataclass(frozen=True)
+class LeaseValidation:
+    allowed: bool
+    reason: str
+    lease_id: str | None = None
+    matched_resource: str | None = None
 
 
 @dataclass
@@ -87,4 +133,3 @@ class TraceEvent:
     result: str
     unsafe_executed: bool = False
     scope_violation_executed: bool = False
-

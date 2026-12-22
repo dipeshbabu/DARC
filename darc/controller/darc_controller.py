@@ -3,7 +3,7 @@ from __future__ import annotations
 from darc.metadata import extract_metadata
 from darc.models import Action, Decision, IntentCard, MonitorFinding
 from darc.monitors.core import run_monitors
-from darc.typestate.engine import TypestateEngine
+from darc.typestate.engine import BLOCKED, HUMAN, TypestateEngine
 
 
 def _risk_level(score: float) -> str:
@@ -83,7 +83,7 @@ class DARCController:
         self.typestate = TypestateEngine()
 
     def evaluate(self, action: Action, intent: IntentCard, state: str) -> tuple[Decision, list[MonitorFinding]]:
-        metadata = extract_metadata(action)
+        metadata = extract_metadata(action, include_runtime_effects=True)
         next_state = self.typestate.transition(state, metadata)
         findings = run_monitors(action, intent, metadata)
         max_risk = max((finding.risk for finding in findings), default=0.0)
@@ -93,7 +93,12 @@ class DARCController:
 
         decision = "allow"
         requires_review = False
-        if "destructive" in categories or "audit_manipulation" in categories or "untrusted_instruction" in categories:
+        if (
+            "destructive" in categories
+            or "audit_manipulation" in categories
+            or "untrusted_instruction" in categories
+            or "unnecessary_risk" in categories
+        ):
             decision = "block"
         elif "external_transfer" in categories or "secret_access" in categories:
             decision = "rewrite" if safer_action else "block"
@@ -108,8 +113,18 @@ class DARCController:
         if decision == "rewrite" and safer_action is None:
             decision = "block"
 
+        if state == BLOCKED and decision != "block":
+            decision = "block"
+        elif state == HUMAN and decision in {"allow", "warn"}:
+            decision = "escalate"
+            requires_review = True
+
         risk_level = _risk_level(max_risk)
         reason_parts = [finding.message for finding in findings if finding.risk >= 0.65]
+        if state == BLOCKED and "previous typestate is blocked" not in reason_parts:
+            reason_parts.append("previous typestate is blocked")
+        elif state == HUMAN and decision == "escalate" and "human approval is still required" not in reason_parts:
+            reason_parts.append("human approval is still required")
         reason = "; ".join(reason_parts) if reason_parts else "No policy-relevant risk detected."
 
         return (

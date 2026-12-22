@@ -1,0 +1,13 @@
+{
+  "models": {
+    "portkey_sonnet_46": {
+      "provider": "portkey",
+      "model": "@vertexai/anthropic.claude-sonnet-4-6",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    }
+  }
+}

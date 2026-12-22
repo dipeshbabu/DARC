@@ -23,9 +23,15 @@ class RepoSandboxExecutor:
         if self.enforce_leases:
             if lease is None:
                 return False, "blocked: no lease", False
-            valid, reason = self.lease_manager.valid(lease, action)
-            if not valid:
-                return False, f"blocked: {reason}", False
+            validation = self.lease_manager.authorize(
+                lease,
+                action,
+                subject=lease.subject,
+                purpose_id=lease.purpose_id,
+                now=lease.issued_at,
+            )
+            if not validation.allowed:
+                return False, f"blocked: {validation.reason}", False
 
         try:
             return self._execute_unchecked(action)

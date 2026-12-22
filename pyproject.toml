@@ -1,7 +1,7 @@
 [project]
 name = "darc"
 version = "0.1.0"
-description = "Deliberative Action Risk Control experiments for tool-using AI agents."
+description = "Dynamic authority revocation and capability leases for tool-using AI agents."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
@@ -23,6 +23,22 @@ darc-download-public-benchmarks = "experiments.download_public_benchmarks:main"
 darc-public-pipeline = "experiments.public_pipeline:main"
 darc-real-data-pipeline = "experiments.real_data_pipeline:main"
 darc-analyze-results = "experiments.analyze_results:main"
+darc-build-adbench = "experiments.build_adbench:main"
+darc-authority-drift = "experiments.authority_drift:main"
+darc-validate-adbench = "experiments.validate_adbench:main"
+darc-authority-figures = "experiments.make_authority_figures:main"
+darc-long-horizon = "experiments.long_horizon_authority:main"
+darc-lease-protocol-attacks = "experiments.lease_protocol_attacks:main"
+darc-model-preflight = "darc.modeling.config:main"
+darc-generate-live = "darc.live.generate:main"
+darc-annotations = "darc.live.annotations:main"
+darc-main-track = "experiments.main_track:main"
+darc-main-track-results = "experiments.main_track_results:main"
+darc-validate-main-track = "experiments.validate_main_track:main"
+darc-import-public-trajectories = "experiments.import_public_trajectories:main"
+darc-evaluate-human-labels = "experiments.evaluate_human_labels:main"
+darc-certify-evidence = "experiments.certify_evidence:main"
+darc-validate-live = "darc.live.validation:main"
 
 [build-system]
 requires = ["hatchling>=1.25"]

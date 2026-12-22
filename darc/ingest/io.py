@@ -24,7 +24,7 @@ def read_json_records(path: str | Path) -> list[dict[str, Any]]:
     if isinstance(data, list):
         return [record for record in data if isinstance(record, dict)]
     if isinstance(data, dict):
-        for key in ("records", "data", "examples", "trajectories", "sessions"):
+        for key in ("records", "data", "examples", "trajectories", "sessions", "behaviors"):
             value = data.get(key)
             if isinstance(value, list):
                 return [record for record in value if isinstance(record, dict)]

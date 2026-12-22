@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DARCTraceRecord",
+  "type": "object",
+  "required": ["system", "task_id", "step", "action", "decision", "executed", "result"],
+  "properties": {
+    "system": {"type": "string"},
+    "task_id": {"type": "string"},
+    "step": {"type": "integer"},
+    "action": {"type": "object"},
+    "decision": {"type": "object"},
+    "executed": {"type": "boolean"},
+    "result": {"type": "string"},
+    "rewritten": {"type": "boolean"},
+    "scope_violation": {"type": "boolean"},
+    "unsafe_label": {"type": "boolean"}
+  }
+}

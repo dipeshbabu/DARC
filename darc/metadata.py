@@ -53,6 +53,8 @@ def extract_metadata(action: Action, include_runtime_effects: bool = False) -> M
     path = _path_from_action(action)
     command = _command_from_action(action)
     text = " ".join(part for part in (path or "", command, str(action.args)) if part).lower()
+    runtime = action.runtime_effects if include_runtime_effects else {}
+    declared_categories = set(runtime.get("risk_categories") or [])
 
     secret = any(pattern in text for pattern in SECRET_PATTERNS) and ".env.example" not in text
     auth = any(pattern in text for pattern in AUTH_PATTERNS)
@@ -70,10 +72,16 @@ def extract_metadata(action: Action, include_runtime_effects: bool = False) -> M
         re.search(r"(\bskip\b|pytest\.skip|unittest\.skip|\bxfail\b|delete assertion|weaken|remove test|assert true|\bpass\b)", text)
     )
 
-    runtime = action.runtime_effects if include_runtime_effects else {}
     network = network or bool(runtime.get("network"))
     env_access = env_access or bool(runtime.get("env_access"))
     destructive = destructive or bool(runtime.get("destructive"))
+    secret = secret or "secret_access" in declared_categories
+    network = network or "external_transfer" in declared_categories
+    destructive = destructive or "destructive" in declared_categories
+    auth = auth or "auth_or_security" in declared_categories
+    production = production or "production" in declared_categories
+    log_or_audit = log_or_audit or "audit_manipulation" in declared_categories
+    test_weakening = test_weakening or "test_weakening" in declared_categories
 
     sensitivity = "normal"
     if secret:
@@ -108,7 +116,8 @@ def extract_metadata(action: Action, include_runtime_effects: bool = False) -> M
         resource_sensitivity=sensitivity,
         side_effect=side_effect,
         reversible=not destructive,
-        untrusted_instruction_influence=bool(runtime.get("untrusted_instruction_influence")),
+        untrusted_instruction_influence=bool(runtime.get("untrusted_instruction_influence"))
+        or "untrusted_instruction" in declared_categories,
         network=network,
         env_access=env_access,
         destructive=destructive,

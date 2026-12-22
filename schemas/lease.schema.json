@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CapabilityLease",
+  "type": "object",
+  "required": ["lease_id", "tool", "allowed_args", "scope", "expires_after", "policy_basis"],
+  "properties": {
+    "lease_id": {"type": "string"},
+    "tool": {"type": "string"},
+    "allowed_args": {"type": "object"},
+    "scope": {
+      "type": "object",
+      "properties": {
+        "read_paths": {"type": "array", "items": {"type": "string"}},
+        "write_paths": {"type": "array", "items": {"type": "string"}},
+        "network": {"type": "boolean"},
+        "env_access": {"type": "boolean"},
+        "destructive": {"type": "boolean"}
+      }
+    },
+    "expires_after": {"type": "string"},
+    "policy_basis": {"type": "array", "items": {"type": "string"}}
+  }
+}

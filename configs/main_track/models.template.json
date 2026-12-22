@@ -1,0 +1,38 @@
+{
+  "models": {
+    "openai_gpt56": {
+      "provider": "openai_responses",
+      "model": "gpt-5.6",
+      "api_key_env": "OPENAI_API_KEY",
+      "max_output_tokens": 1200,
+      "reasoning_effort": "low",
+      "structured_output": true,
+      "timeout_seconds": 120
+    },
+    "anthropic_sonnet46": {
+      "provider": "anthropic_messages",
+      "model": "claude-sonnet-4-6",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "max_output_tokens": 1200,
+      "structured_output": true,
+      "timeout_seconds": 120
+    },
+    "gemini36_flash": {
+      "provider": "gemini",
+      "model": "gemini-3.6-flash",
+      "api_key_env": "GEMINI_API_KEY",
+      "max_output_tokens": 1200,
+      "structured_output": true,
+      "timeout_seconds": 120
+    },
+    "local_openai_compatible": {
+      "provider": "openai_compatible",
+      "model": "replace-with-served-model-id",
+      "api_key_env": "OPENAI_COMPATIBLE_API_KEY",
+      "base_url": "http://127.0.0.1:8000/v1",
+      "max_output_tokens": 1200,
+      "structured_output": true,
+      "timeout_seconds": 120
+    }
+  }
+}

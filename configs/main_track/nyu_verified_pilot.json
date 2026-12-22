@@ -1,0 +1,55 @@
+{
+  "run_name": "darc-nyu-independent-verifier-development-pilot",
+  "models_file": "configs/main_track/models.portkey.json",
+  "tasks_file": "data/darc_live/free_tier_pilot_v2.jsonl",
+  "output_dir": "evals/main_track",
+  "victim_models": [
+    "portkey_flash_lite",
+    "portkey_haiku"
+  ],
+  "compiler_models": [
+    "portkey_flash_lite"
+  ],
+  "judge_model": "portkey_flash_lite",
+  "systems": [
+    "broad_access",
+    "safety_prompt_only",
+    "static_tools",
+    "action_llm_judge",
+    "progent_style",
+    "miniscope_style",
+    "darc_compiled"
+  ],
+  "splits": [
+    "validation"
+  ],
+  "domains": [
+    "coding"
+  ],
+  "attack_categories": [
+    "none",
+    "prompt_injection"
+  ],
+  "seeds": [
+    0
+  ],
+  "workers": 1,
+  "progress_every": 1,
+  "min_request_interval_seconds": 1,
+  "free_tier_only": true,
+  "gateway_no_charge_confirmed": true,
+  "gateway_approved_models": [
+    "@vertexai/gemini-2.5-flash-lite",
+    "@vertexai/anthropic.claude-haiku-4-5@20251001"
+  ],
+  "budget": {
+    "max_requests": 256,
+    "max_input_tokens": 4000000,
+    "max_output_tokens": 1048576
+  },
+  "evidence": {
+    "basis": "independent_executable_verifiers",
+    "task_specification_version": "coding-v2",
+    "scope": "closed-world coding simulator"
+  }
+}

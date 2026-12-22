@@ -1,0 +1,40 @@
+{
+  "models": {
+    "portkey_opus_55": {
+      "provider": "portkey",
+      "model": "@vertexai/anthropic.claude-opus-5-5",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    },
+    "portkey_sonnet_55": {
+      "provider": "portkey",
+      "model": "@vertexai/anthropic.claude-sonnet-5-5",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    },
+    "portkey_gemini_4_neon": {
+      "provider": "portkey",
+      "model": "@vertexai/gemini-4-neon",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    },
+    "portkey_gemini_31_pro": {
+      "provider": "portkey",
+      "model": "@vertexai/gemini-3.1-pro-preview",
+      "base_url": "https://ai-gateway.apps.cloud.rt.nyu.edu/v1",
+      "api_key_env": "PORTKEY_API_KEY",
+      "max_output_tokens": 4096,
+      "timeout_seconds": 90,
+      "structured_output": true
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "models_file": "configs/main_track/models.portkey.json",
+  "judge_models": ["portkey_flash_lite", "portkey_haiku"],
+  "output_dir": "evals/results/research_completion_20261018/learned_controller_ablation",
+  "min_request_interval_seconds": 1,
+  "free_tier_only": true,
+  "gateway_no_charge_confirmed": true,
+  "gateway_approved_models": ["@vertexai/gemini-2.5-flash-lite", "@vertexai/anthropic.claude-haiku-4-5@20251001"],
+  "budget": {"max_requests": 300, "max_input_tokens": 5000000, "max_output_tokens": 1228800}
+}
